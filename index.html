@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bicol University - AB English Dual-Rubric Syllabus Evaluation Dashboard</title>
+  <style>
+    :root {
+      --bg-canvas: #f5f1e8;
+      --bg-surface: #fffdf9;
+      --bg-subtle: #ebe5d8;
+      --ink-primary: #1c231e;
+      --ink-secondary: #4d5950;
+      --accent-forest: #1b365d;
+      --accent-forest-light: #ebf1f6;
+      --accent-terracotta: #9e3b24;
+      --accent-gold: #1e6b63;
+      --border-hairline: #c5d0da;
+      --radius-card: 12px;
+      --radius-control: 8px;
+      --shadow-soft: 0 2px 10px rgba(28, 35, 30, 0.05);
+      --page-size: letter landscape;
+      --page-margin: 0.55in;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-forest);
+    }
+
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-forest);
+      color: #ffffff;
+      border-color: var(--accent-forest);
+    }
+
+    .btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-radius: var(--radius-control);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent-forest);
+      color: #ffffff;
+      border-color: var(--accent-forest);
+    }
+
+    .btn-secondary {
+      background: var(--accent-terracotta);
+      color: #ffffff;
+      border-color: var(--accent-terracotta);
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 4px 0;
+    }
+
+    .kpi-meta {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .chart-title {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .chart-sub {
+      margin: 0 0 12px;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 250px;
+      width: 100%;
+    }
+
+    .chart-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background: #ffffff;
+      color: var(--ink-primary);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    select.compact-select,
+    input.compact-input {
+      width: auto;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border-hairline);
+      border-right: 1px solid #e3e8ee;
+      padding: 8px 10px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--accent-forest-light);
+      color: var(--accent-forest);
+      font-weight: 700;
+    }
+
+    td:first-child, th:first-child,
+    td:nth-child(2), th:nth-child(2) {
+      text-align: left;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-core { background: #e8eef5; color: #234973; }
+    .badge-major { background: #e6f2f0; color: #1e6b63; }
+    .badge-full { background: #dcfce7; color: #166534; }
+    .badge-mostly { background: #fef9c3; color: #854d0e; }
+    .badge-partial { background: #ffedd5; color: #9a3412; }
+    .badge-none { background: #fee2e2; color: #991b1b; }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .denom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .syllabus-paste-box {
+      width: 100%;
+      min-height: 160px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background: #ffffff;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .criterion-card {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      padding: 11px 12px;
+      background: #fcfaf5;
+      margin-bottom: 10px;
+    }
+
+    .criterion-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .criterion-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-control);
+      background: var(--accent-forest-light);
+      color: var(--accent-forest);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .print-section-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    @media print {
+      @page {
+        size: var(--page-size);
+        margin: var(--page-margin);
+      }
+      body { background: #ffffff; }
+      .no-print, .nav-tabs, .topbar-actions { display: none !important; }
+      .view-panel { display: block !important; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">Bicol University · AB English Dual-Rubric Syllabus Evaluation Dashboard</h1>
+        <p class="brand-sub">Owner: Bicol University  |  Separated Rubric 1 (Multilingual Recognition &amp; Support) &amp; Rubric 2 (CHED CMO No. 24, s. 2017 Conformity) · Browser Local Save + CSV/DOCX/HTML/Print Export</p>
+      </div>
+      <div class="topbar-actions no-print">
+        <button class="btn" id="btnDownloadCsv" type="button" onclick="downloadCsvFile()">Download CSV</button>
+        <button class="btn btn-secondary" id="btnDownloadDocx" type="button" onclick="downloadLandscapeDocxFile()">Download Landscape Word (.docx)</button>
+        <button class="btn" id="btnDownloadHtmlReport" type="button" onclick="downloadLandscapeHtmlFile()">Download Landscape HTML</button>
+        <button class="btn btn-primary" id="btnPrintLandscape" type="button" onclick="applyPrintPageSetup(); window.print();">Print / Save PDF (Landscape)</button>
+      </div>
+    </header>
+
+    <div id="statusBanner" class="status-banner"></div>
+
+    <nav class="nav-tabs no-print" aria-label="Dashboard Sections">
+      <button class="tab-btn active" data-tab="overview" type="button" onclick="activateTab('overview')">1. Separated Rubric Results &amp; Charts</button>
+      <button class="tab-btn" data-tab="submit" type="button" onclick="activateTab('submit')">2. Submit Syllabus &amp; Dual Scoring</button>
+      <button class="tab-btn" data-tab="rubric-print" type="button" onclick="activateTab('rubric-print')">3. Analyses, Suggestions &amp; Print Setup</button>
+    </nav>
+
+    <section id="tab-overview" class="view-panel active">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Evaluated Syllabi</div>
+          <div class="kpi-value" id="kpiCount">0</div>
+          <div class="kpi-meta" id="kpiTypeSplit">0 Major · 0 Core</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Rubric 1 Mean (Multilingual)</div>
+          <div class="kpi-value" id="kpiMean">0.00</div>
+          <div class="kpi-meta" id="kpiRatingBand">0-3 Scale (Max 27 pts)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Rubric 2 Mean (CMO No. 24)</div>
+          <div class="kpi-value" id="kpiCmoMean">0.00</div>
+          <div class="kpi-meta" id="kpiCmoMeta">PO/CLO · Content · TLAs</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Under-Specified (*) Flags</div>
+          <div class="kpi-value" id="kpiFlags">0</div>
+          <div class="kpi-meta">Missing rubric or evidence details</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h2 class="chart-title">Domain Means: Major vs. Core (Rubric 1)</h2>
+          <p class="chart-sub">Domain 1 (Objectives), Domain 2 (Content), Domain 3 (Teaching)</p>
+          <div class="chart-box"><canvas id="domainChart" width="420" height="240"></canvas></div>
+        </div>
+        <div class="card">
+          <h2 class="chart-title">9 Sub-Criteria Profile (Selected Course)</h2>
+          <p class="chart-sub">AI Score vs. Adjudicated Score (0-3)</p>
+          <div class="chart-box"><canvas id="subCriteriaChart" width="420" height="240"></canvas></div>
+        </div>
+        <div class="card">
+          <h2 class="chart-title">Rubric 1 Total Score Comparison (Max 27)</h2>
+          <p class="chart-sub">AI Total vs. Final Total across syllabi</p>
+          <div class="chart-box"><canvas id="totalsChart" width="420" height="240"></canvas></div>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="filter-group">
+          <label for="filterCourseType">Course Filter:</label>
+          <select id="filterCourseType" class="compact-select" onchange="renderAll()">
+            <option value="All">All Courses</option>
+            <option value="Major">AB English Major</option>
+            <option value="Core">Core / General</option>
+          </select>
+          <label for="selectProfileCourse">Profile Course:</label>
+          <select id="selectProfileCourse" class="compact-select" onchange="renderCharts()"></select>
+          <button class="btn" id="btnResetSamples" type="button" onclick="resetSampleSyllabi()">Reset Default Syllabi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="chart-title">Part I - Rubric 1: Multilingual Recognition &amp; Support Results</h2>
+        <p class="chart-sub">9 criteria (1.1-3.3) on a 0-3 scale (Max 27 pts). Click Edit to adjudicate a syllabus.</p>
+        <div class="table-responsive">
+          <table id="codingMatrixTable">
+            <thead>
+              <tr>
+                <th>Course Code</th>
+                <th>Course Title</th>
+                <th>Type</th>
+                <th>Denominators</th>
+                <th>1.1</th><th>1.2</th><th>1.3</th>
+                <th>2.1</th><th>2.2</th><th>2.3</th>
+                <th>3.1</th><th>3.2</th><th>3.3</th>
+                <th>AI Mean</th>
+                <th>Final Mean</th>
+                <th>Total /27</th>
+                <th>Rubric 1 Rating</th>
+                <th class="no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card print-section-break">
+        <h2 class="chart-title">Part II - Rubric 2: CHED CMO No. 24, s. 2017 Conformity Results</h2>
+        <p class="chart-sub">3 curriculum dimensions (PO &amp; CLO Alignment, Course Content &amp; Topics, TLAs &amp; Assessment) on a 0-3 scale &amp; compliance %.</p>
+        <div class="table-responsive">
+          <table id="cmoResultsTable">
+            <thead>
+              <tr>
+                <th>Course Code</th>
+                <th>Course Title</th>
+                <th>Type</th>
+                <th>PO-CLO Align %</th>
+                <th>Dim 1 (0-3)</th>
+                <th>Content Cov %</th>
+                <th>Dim 2 (0-3)</th>
+                <th>Active TLA %</th>
+                <th>Dim 3 (0-3)</th>
+                <th>CMO Mean</th>
+                <th>CMO Conformity Rating</th>
+              </tr>
+            </thead>
+            <tbody id="cmoMatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-submit" class="view-panel">
+      <div class="workspace-grid">
+        <div class="card">
+          <h2 class="chart-title">1. Syllabus Details, Denominators &amp; Content</h2>
+          <div class="form-grid-2">
+            <div>
+              <label for="courseCode">Course Code</label>
+              <input id="courseCode" type="text" value="ENG 115" />
+            </div>
+            <div>
+              <label for="courseType">Course Category</label>
+              <select id="courseType">
+                <option value="Major">Major</option>
+                <option value="Core">Core</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label for="courseTitle">Course Title</label>
+            <input id="courseTitle" type="text" value="Sociolinguistics & Multilingual Discourse" />
+          </div>
+
+          <div class="form-grid-2" style="margin-top:10px;">
+            <div>
+              <label for="term">Academic Term</label>
+              <input id="term" type="text" value="1st Sem AY 2026-2027" />
+            </div>
+            <div>
+              <label for="instructor">Faculty / Owner</label>
+              <input id="instructor" type="text" value="Bicol University" placeholder="Bicol University" />
+            </div>
+          </div>
+
+          <div class="denom-grid">
+            <div><label for="n_clo">N_CLO</label><input id="n_clo" type="number" min="0" value="5" /></div>
+            <div><label for="n_desc">N_DESC (0/1)</label><input id="n_desc" type="number" min="0" max="1" value="1" /></div>
+            <div><label for="n_weeks">N_WEEKS</label><input id="n_weeks" type="number" min="0" value="16" /></div>
+            <div><label for="n_read">N_READ</label><input id="n_read" type="number" min="0" value="14" /></div>
+            <div><label for="n_act">N_ACT</label><input id="n_act" type="number" min="0" value="15" /></div>
+            <div><label for="n_assess">N_ASSESS</label><input id="n_assess" type="number" min="0" value="6" /></div>
+          </div>
+
+          <div>
+            <label for="syllabusText">Syllabus Text / Tables / Pasted Content</label>
+            <div id="syllabusText" class="syllabus-paste-box" contenteditable="true">Course covers Philippine English, World Englishes, Bikol and Filipino multilingualism, ICE-Philippines corpus samples, translanguaging workshops, and rubric criteria valuing intelligibility and pragmatic adaptation.</div>
+          </div>
+
+          <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-primary" id="btnRunAiScore" type="button" onclick="handleRunAiScore()">Generate AI Rubric Score</button>
+            <button class="btn" id="btnClearForm" type="button" onclick="handleClearForm()">New Form</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="chart-title">2. Rubric 1 &amp; Rubric 2 Scoring + Analysis</h2>
+          <p class="chart-sub">Review scores, toggle (*) flags, set CMO No. 24 audit inputs, and save.</p>
+
+          <div id="criteriaEditorList"></div>
+
+          <hr style="margin:14px 0; border:0; border-top:1px solid var(--border-hairline);" />
+          <h3 class="chart-title">Rubric 2: CHED CMO No. 24, s. 2017 Audit</h3>
+          <div class="denom-grid">
+            <div><label for="cmoAlignedClos">Aligned CLOs</label><input id="cmoAlignedClos" type="number" min="0" value="5" onchange="updateLiveSummary()" /></div>
+            <div><label for="cmoExpectedPos">Expected POs</label><input id="cmoExpectedPos" type="number" min="0" value="5" onchange="updateLiveSummary()" /></div>
+            <div><label for="cmoCoveredTopics">Covered Topics</label><input id="cmoCoveredTopics" type="number" min="0" value="14" onchange="updateLiveSummary()" /></div>
+            <div><label for="cmoTotalTopics">Total Topics</label><input id="cmoTotalTopics" type="number" min="0" value="16" onchange="updateLiveSummary()" /></div>
+            <div><label for="cmoActiveTlas">Active TLAs</label><input id="cmoActiveTlas" type="number" min="0" value="14" onchange="updateLiveSummary()" /></div>
+            <div><label for="cmoTotalItems">Total Items</label><input id="cmoTotalItems" type="number" min="0" value="16" onchange="updateLiveSummary()" /></div>
+          </div>
+          <div class="denom-grid">
+            <div>
+              <label for="cmoDim1">Dim 1: PO &amp; CLO</label>
+              <select id="cmoDim1" onchange="updateLiveSummary()">
+                <option value="0">0 - Not Observed</option>
+                <option value="1">1 - Partially Observed</option>
+                <option value="2" selected>2 - Mostly Observed</option>
+                <option value="3">3 - Fully Observed</option>
+              </select>
+            </div>
+            <div>
+              <label for="cmoDim2">Dim 2: Content</label>
+              <select id="cmoDim2" onchange="updateLiveSummary()">
+                <option value="0">0 - Not Observed</option>
+                <option value="1">1 - Partially Observed</option>
+                <option value="2" selected>2 - Mostly Observed</option>
+                <option value="3">3 - Fully Observed</option>
+              </select>
+            </div>
+            <div>
+              <label for="cmoDim3">Dim 3: TLAs &amp; Assess</label>
+              <select id="cmoDim3" onchange="updateLiveSummary()">
+                <option value="0">0 - Not Observed</option>
+                <option value="1">1 - Partially Observed</option>
+                <option value="2" selected>2 - Mostly Observed</option>
+                <option value="3">3 - Fully Observed</option>
+              </select>
+            </div>
+          </div>
+          <div id="cmoLiveSummary" style="font-size:0.84rem; font-weight:700; color:var(--accent-gold); margin-top:4px;"></div>
+
+          <div style="margin-top:10px;">
+            <label for="reviewerNotes">Rater Comments &amp; Curriculum Suggestions</label>
+            <textarea id="reviewerNotes" rows="2" oninput="updateLiveSummary()"></textarea>
+          </div>
+
+          <div class="criterion-card" style="background:#f4f7fa; margin-top:12px;">
+            <div style="font-weight:700; color:var(--accent-forest); margin-bottom:4px;">Analysis, Interpretation &amp; Suggestions</div>
+            <p id="syllabusInterpretationSummary" style="margin:0 0 6px; font-size:0.84rem;"></p>
+            <p id="syllabusSuggestionsPreview" style="margin:0; font-size:0.82rem; color:var(--accent-terracotta); font-weight:600;"></p>
+          </div>
+
+          <div style="margin-top:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div id="liveScoreSummary" style="font-weight:700; color:var(--accent-forest);"></div>
+            <button class="btn btn-secondary" id="btnSaveManual" type="button" onclick="handleSaveManual()">Save Adjudication</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-rubric-print" class="view-panel">
+      <div class="card no-print">
+        <h2 class="chart-title">Landscape Page Setup &amp; Print/Export Controls</h2>
+        <p class="chart-sub">Choose standard or custom landscape dimensions and margins for Word (.docx), HTML, or print/PDF.</p>
+        <div class="filter-group" style="margin-top:10px;">
+          <label for="reportPaperSize">Paper:</label>
+          <select id="reportPaperSize" class="compact-select">
+            <option value="Letter" selected>US Letter (11" x 8.5" Landscape)</option>
+            <option value="A4">A4 (11.69" x 8.27" Landscape)</option>
+            <option value="Legal">US Legal (14" x 8.5" Landscape)</option>
+          </select>
+          <label for="reportMargins">Margins:</label>
+          <select id="reportMargins" class="compact-select">
+            <option value="0.35in">Narrow (0.35 in)</option>
+            <option value="0.55in" selected>Print-Ready (0.55 in)</option>
+            <option value="0.75in">Wide (0.75 in)</option>
+          </select>
+          <label for="reportCustomWidth">Custom W (in):</label>
+          <input id="reportCustomWidth" type="number" step="0.1" min="6" max="24" placeholder="Auto" class="compact-input" style="width:74px;" />
+          <label for="reportCustomHeight">Custom H (in):</label>
+          <input id="reportCustomHeight" type="number" step="0.1" min="5" max="18" placeholder="Auto" class="compact-input" style="width:74px;" />
+          <button class="btn btn-primary" id="btnApplyPrintSetup" type="button" onclick="applyPrintPageSetup(); window.print();">Apply &amp; Print Landscape</button>
+          <button class="btn" id="btnSaveDriveReport" type="button" onclick="downloadLandscapeHtmlFile()">Export Report Package</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="chart-title">Part III - Syllabus Analyses, Interpretations, Comments &amp; Suggestions</h2>
+        <div id="narrativeFindingsContainer"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    var CRITERIA_META = [
+      { key: 'c1_1', code: '1.1', label: '1.1 Explicitness of Multilingual Recognition in CLOs' },
+      { key: 'c1_2', code: '1.2', label: '1.2 Recognition of Local & World Englishes' },
+      { key: 'c1_3', code: '1.3', label: '1.3 Use of English Across Multilingual Students' },
+      { key: 'c2_1', code: '2.1', label: '2.1 Multilingual Representation in Syllabus Topics' },
+      { key: 'c2_2', code: '2.2', label: '2.2 Contextualized / Local Authorship & Readings' },
+      { key: 'c2_3', code: '2.3', label: '2.3 Linguistic Corpora & Examples' },
+      { key: 'c3_1', code: '3.1', label: '3.1 Pedagogical Scaffolding & Translanguaging' },
+      { key: 'c3_2', code: '3.2', label: '3.2 Localization of Tasks' },
+      { key: 'c3_3', code: '3.3', label: '3.3 Adapted / Contextualized Assessment Criteria' }
+    ];
+
+    var syllabiData = [];
+    var activeSyllabusId = null;
+
+    var LOCAL_STORAGE_KEY = 'bu_ab_eng_dual_rubric_syllabi_v1';
+
+    function loadFromLocalStorage_() {
+      try {
+        var raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveToLocalStorage_() {
+      try {
+        window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(syllabiData));
+      } catch (e) {
+        // Ignore storage quota or private mode restrictions
+      }
+    }
+
+    function resetSampleSyllabi() {
+      try {
+        window.localStorage.removeItem(LOCAL_STORAGE_KEY);
+      } catch (e) {}
+      seedInitialData();
+      saveToLocalStorage_();
+      showBanner('Reset dashboard to default Bicol University sample syllabi.');
+    }
+
+
+    function hasAppsScriptBackend() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function runAiScoreLocalFallback(text) {
+      var low = String(text || '').toLowerCase();
+      var hasMulti = /multilingual|translanguaging|bicol|bikolano|filipino|tagalog|world englishes|philippine english|ice-philippines|corpus|intelligibility/.test(low);
+      var base = hasMulti ? 2 : 1;
+      var top = hasMulti ? 3 : 2;
+      return { c1_1: base, c1_2: top, c1_3: base, c2_1: base, c2_2: top, c2_3: base, c3_1: base, c3_2: top, c3_3: base };
+    }
+
+    function showBanner(msg) {
+      var el = document.getElementById('statusBanner');
+      if (!el) return;
+      el.textContent = String(msg || '');
+      el.style.display = 'block';
+    }
+
+    function computeMetrics(scoresObj) {
+      var vals = [];
+      for (var i = 0; i < CRITERIA_META.length; i++) {
+        var k = CRITERIA_META[i].key;
+        vals.push(Number((scoresObj && scoresObj[k]) || 0));
+      }
+      var total = 0;
+      for (var j = 0; j < vals.length; j++) total += vals[j];
+      var mean = Number((total / 9).toFixed(2));
+      var d1 = Number(((vals[0] + vals[1] + vals[2]) / 3).toFixed(2));
+      var d2 = Number(((vals[3] + vals[4] + vals[5]) / 3).toFixed(2));
+      var d3 = Number(((vals[6] + vals[7] + vals[8]) / 3).toFixed(2));
+      var rating = 'Not Observed';
+      var badgeClass = 'badge-none';
+      if (mean >= 2.50) { rating = 'Fully Observed'; badgeClass = 'badge-full'; }
+      else if (mean >= 1.50) { rating = 'Mostly Observed'; badgeClass = 'badge-mostly'; }
+      else if (mean >= 0.50) { rating = 'Partially Observed'; badgeClass = 'badge-partial'; }
+      return { d1: d1, d2: d2, d3: d3, mean: mean, total: total, rating: rating, badgeClass: badgeClass };
+    }
+
+    function getCmoAuditFromForm() {
+      return {
+        alignedClos: Number((document.getElementById('cmoAlignedClos') && document.getElementById('cmoAlignedClos').value) || 0),
+        expectedPos: Number((document.getElementById('cmoExpectedPos') && document.getElementById('cmoExpectedPos').value) || 0),
+        coveredTopics: Number((document.getElementById('cmoCoveredTopics') && document.getElementById('cmoCoveredTopics').value) || 0),
+        totalTopics: Number((document.getElementById('cmoTotalTopics') && document.getElementById('cmoTotalTopics').value) || 0),
+        activeTlas: Number((document.getElementById('cmoActiveTlas') && document.getElementById('cmoActiveTlas').value) || 0),
+        totalItems: Number((document.getElementById('cmoTotalItems') && document.getElementById('cmoTotalItems').value) || 0),
+        dim1: Number((document.getElementById('cmoDim1') && document.getElementById('cmoDim1').value) || 0),
+        dim2: Number((document.getElementById('cmoDim2') && document.getElementById('cmoDim2').value) || 0),
+        dim3: Number((document.getElementById('cmoDim3') && document.getElementById('cmoDim3').value) || 0)
+      };
+    }
+
+    function computeCmoMetricsClient(auditObj) {
+      var a = auditObj || {};
+      var cloPct = Number(a.expectedPos) > 0 ? Math.min(100, Math.max(0, (Number(a.alignedClos) / Number(a.expectedPos)) * 100)).toFixed(1) : '0.0';
+      var topicPct = Number(a.totalTopics) > 0 ? Math.min(100, Math.max(0, (Number(a.coveredTopics) / Number(a.totalTopics)) * 100)).toFixed(1) : '0.0';
+      var tlaPct = Number(a.totalItems) > 0 ? Math.min(100, Math.max(0, (Number(a.activeTlas) / Number(a.totalItems)) * 100)).toFixed(1) : '0.0';
+      var d1 = Number(a.dim1 || 0);
+      var d2 = Number(a.dim2 || 0);
+      var d3 = Number(a.dim3 || 0);
+      var mean = Number(((d1 + d2 + d3) / 3).toFixed(2));
+      var rating = 'Not Observed';
+      var badgeClass = 'badge-none';
+      if (mean >= 2.51) { rating = 'Fully Observed'; badgeClass = 'badge-full'; }
+      else if (mean >= 1.76) { rating = 'Mostly Observed'; badgeClass = 'badge-mostly'; }
+      else if (mean >= 1.01) { rating = 'Partially Observed'; badgeClass = 'badge-partial'; }
+      return { cloPct: cloPct, topicPct: topicPct, tlaPct: tlaPct, d1: d1, d2: d2, d3: d3, mean: mean, rating: rating, badgeClass: badgeClass };
+    }
+
+    function buildDualRubricAnalysisAndSuggestions(s, scoresObj, flagsObj, cmoAuditObj) {
+      var m = computeMetrics(scoresObj);
+      var cmo = computeCmoMetricsClient(cmoAuditObj);
+      var lowCodes = [];
+      var flagCodes = [];
+      for (var i = 0; i < CRITERIA_META.length; i++) {
+        var c = CRITERIA_META[i];
+        if (Number((scoresObj && scoresObj[c.key]) || 0) <= 1) lowCodes.push(c.code);
+        if (flagsObj && flagsObj[c.key]) flagCodes.push(c.code);
+      }
+
+      var analysisText =
+        s.courseCode + ' - ' + s.courseTitle + ' (' + s.courseType + '): Rubric 1 (Multilingual Recognition & Support) yields ' +
+        m.mean.toFixed(2) + '/3.00 (' + m.total + '/27 pts; ' + m.rating + '), while Rubric 2 (CHED CMO No. 24, s. 2017 Conformity) yields ' +
+        cmo.mean.toFixed(2) + '/3.00 (' + cmo.rating + '; PO-CLO ' + cmo.cloPct + '%, Topics ' + cmo.topicPct + '%, TLAs ' + cmo.tlaPct + '%).';
+
+      var commentText = (s.reviewerNotes && s.reviewerNotes.trim())
+        ? s.reviewerNotes.trim()
+        : (flagCodes.length
+            ? ('Under-specified (*) flags on ' + flagCodes.join(', ') + '.')
+            : 'No under-specified (*) flags recorded.');
+
+      var suggestionsText = lowCodes.length
+        ? ('Strengthen ' + lowCodes.slice(0, 3).join(', ') + ' by embedding explicit multilingual outcomes, Philippine/regional readings and corpora, translanguaging scaffolding, and CMO No. 24 PO-CLO alignment.')
+        : 'Maintain current multilingual and CMO No. 24 alignment; conduct routine CQI updates.';
+
+      return {
+        r1Mean: m.mean.toFixed(2),
+        r1Total: m.total + '/27',
+        r1Rating: m.rating,
+        r2Mean: cmo.mean.toFixed(2),
+        r2Rating: cmo.rating,
+        cmo: cmo,
+        analysisText: analysisText,
+        commentText: commentText,
+        suggestionsText: suggestionsText
+      };
+    }
+
+    function seedInitialData() {
+      syllabiData = [
+        {
+          id: 'syl_cel24', courseCode: 'CEL 24', courseTitle: 'Language Research II: Thesis', courseType: 'Core',
+          denominators: { n_clo: 4, n_desc: 1, n_weeks: 16, n_read: 10, n_act: 12, n_assess: 4 },
+          cmoAudit: { alignedClos: 3, expectedPos: 4, coveredTopics: 12, totalTopics: 16, activeTlas: 9, totalItems: 12, dim1: 2, dim2: 2, dim3: 2 },
+          aiScores: { c1_1: 0, c1_2: 2, c1_3: 2, c2_1: 1, c2_2: 2, c2_3: 3, c3_1: 1, c3_2: 3, c3_3: 2 },
+          manualScores: { c1_1: 0, c1_2: 2, c1_3: 2, c2_1: 1, c2_2: 2, c2_3: 3, c3_1: 1, c3_2: 3, c3_3: 2 },
+          manualFlags: {}, reviewerNotes: 'Add explicit CLO and PO-CLO mapping for multilingual research ethics and bilingual thesis consultations.'
+        },
+        {
+          id: 'syl_eng108', courseCode: 'ENG 108', courseTitle: 'World Englishes & Philippine English', courseType: 'Major',
+          denominators: { n_clo: 5, n_desc: 1, n_weeks: 16, n_read: 15, n_act: 16, n_assess: 6 },
+          cmoAudit: { alignedClos: 5, expectedPos: 5, coveredTopics: 14, totalTopics: 16, activeTlas: 14, totalItems: 16, dim1: 3, dim2: 3, dim3: 3 },
+          aiScores: { c1_1: 3, c1_2: 3, c1_3: 3, c2_1: 3, c2_2: 3, c2_3: 3, c3_1: 3, c3_2: 3, c3_3: 2 },
+          manualScores: { c1_1: 3, c1_2: 3, c1_3: 2, c2_1: 3, c2_2: 3, c2_3: 3, c3_1: 3, c3_2: 3, c3_3: 2 },
+          manualFlags: {}, reviewerNotes: 'Exemplary alignment; include explicit pragmatic intelligibility criteria in final rubric.'
+        },
+        {
+          id: 'syl_eng112', courseCode: 'ENG 112', courseTitle: 'Academic Writing & Rhetoric', courseType: 'Core',
+          denominators: { n_clo: 4, n_desc: 1, n_weeks: 16, n_read: 10, n_act: 12, n_assess: 5 },
+          cmoAudit: { alignedClos: 3, expectedPos: 4, coveredTopics: 8, totalTopics: 16, activeTlas: 5, totalItems: 12, dim1: 2, dim2: 1, dim3: 1 },
+          aiScores: { c1_1: 1, c1_2: 1, c1_3: 1, c2_1: 1, c2_2: 1, c2_3: 0, c3_1: 0, c3_2: 1, c3_3: 0 },
+          manualScores: { c1_1: 1, c1_2: 1, c1_3: 1, c2_1: 1, c2_2: 1, c2_3: 0, c3_1: 0, c3_2: 1, c3_3: 0 },
+          manualFlags: { c2_2: true, c2_3: true, c3_3: true },
+          reviewerNotes: 'Flagged (*) 2.2, 2.3, and 3.3 as under-specified; add Philippine rhetorical readings and L1 drafting support.'
+        },
+        {
+          id: 'syl_eng204', courseCode: 'ENG 204', courseTitle: 'Bikol & Philippine Multilingual Literatures', courseType: 'Major',
+          denominators: { n_clo: 5, n_desc: 1, n_weeks: 16, n_read: 14, n_act: 14, n_assess: 5 },
+          cmoAudit: { alignedClos: 4, expectedPos: 5, coveredTopics: 14, totalTopics: 16, activeTlas: 11, totalItems: 14, dim1: 3, dim2: 3, dim3: 2 },
+          aiScores: { c1_1: 3, c1_2: 3, c1_3: 3, c2_1: 3, c2_2: 3, c2_3: 2, c3_1: 2, c3_2: 3, c3_3: 2 },
+          manualScores: { c1_1: 3, c1_2: 3, c1_3: 3, c2_1: 3, c2_2: 3, c2_3: 2, c3_1: 2, c3_2: 3, c3_3: 2 },
+          manualFlags: {}, reviewerNotes: 'Strong regional and CMO No. 24 alignment; document explicit bilingual/translation rubric criteria.'
+        }
+      ];
+      activeSyllabusId = syllabiData[0].id;
+      loadSyllabusIntoEditor(syllabiData[0]);
+      saveToLocalStorage_();
+      renderAll();
+    }
+
+    function activateTab(tabName) {
+      if (!tabName) return;
+      var btns = document.querySelectorAll('.tab-btn');
+      for (var i = 0; i < btns.length; i++) {
+        if (btns[i].getAttribute('data-tab') === tabName) btns[i].classList.add('active');
+        else btns[i].classList.remove('active');
+      }
+      var panels = document.querySelectorAll('.view-panel');
+      for (var j = 0; j < panels.length; j++) {
+        if (panels[j].id === 'tab-' + tabName) panels[j].classList.add('active');
+        else panels[j].classList.remove('active');
+      }
+      if (tabName === 'overview') renderCharts();
+      else if (tabName === 'rubric-print') renderNarrativeFindings();
+      else if (tabName === 'submit') updateLiveSummary();
+    }
+
+    function loadSyllabusIntoEditor(s) {
+      if (!s) return;
+      activeSyllabusId = s.id;
+      document.getElementById('courseCode').value = s.courseCode || '';
+      document.getElementById('courseTitle').value = s.courseTitle || '';
+      document.getElementById('courseType').value = s.courseType || 'Core';
+      document.getElementById('reviewerNotes').value = s.reviewerNotes || '';
+      var d = s.denominators || {};
+      document.getElementById('n_clo').value = d.n_clo || 0;
+      document.getElementById('n_desc').value = d.n_desc || 0;
+      document.getElementById('n_weeks').value = d.n_weeks || 0;
+      document.getElementById('n_read').value = d.n_read || 0;
+      document.getElementById('n_act').value = d.n_act || 0;
+      document.getElementById('n_assess').value = d.n_assess || 0;
+      var a = s.cmoAudit || {};
+      document.getElementById('cmoAlignedClos').value = a.alignedClos || 0;
+      document.getElementById('cmoExpectedPos').value = a.expectedPos || 0;
+      document.getElementById('cmoCoveredTopics').value = a.coveredTopics || 0;
+      document.getElementById('cmoTotalTopics').value = a.totalTopics || 0;
+      document.getElementById('cmoActiveTlas').value = a.activeTlas || 0;
+      document.getElementById('cmoTotalItems').value = a.totalItems || 0;
+      document.getElementById('cmoDim1').value = String(a.dim1 || 0);
+      document.getElementById('cmoDim2').value = String(a.dim2 || 0);
+      document.getElementById('cmoDim3').value = String(a.dim3 || 0);
+      renderCriteriaEditor(s.aiScores, s.manualScores, s.manualFlags);
+      updateLiveSummary();
+    }
+
+    function renderCriteriaEditor(aiScores, manualScores, manualFlags) {
+      var container = document.getElementById('criteriaEditorList');
+      if (!container) return;
+      var html = '';
+      for (var i = 0; i < CRITERIA_META.length; i++) {
+        var c = CRITERIA_META[i];
+        var aiVal = Number((aiScores && aiScores[c.key]) || 0);
+        var manVal = Number((manualScores && manualScores[c.key]) !== undefined ? manualScores[c.key] : aiVal);
+        var flg = Boolean(manualFlags && manualFlags[c.key]);
+        html += '<div class="criterion-card">' +
+          '<div class="criterion-header"><strong>' + c.label + '</strong><span class="badge badge-core">AI: ' + aiVal + '</span></div>' +
+          '<div class="criterion-controls">' +
+          '<label for="score_' + c.key + '">Score (0-3):</label>' +
+          '<select id="score_' + c.key + '" class="compact-select" onchange="updateLiveSummary()">' +
+          '<option value="0"' + (manVal === 0 ? ' selected' : '') + '>0 - Not Observed</option>' +
+          '<option value="1"' + (manVal === 1 ? ' selected' : '') + '>1 - Partially Observed</option>' +
+          '<option value="2"' + (manVal === 2 ? ' selected' : '') + '>2 - Mostly Observed</option>' +
+          '<option value="3"' + (manVal === 3 ? ' selected' : '') + '>3 - Fully Observed</option>' +
+          '</select>' +
+          '<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">' +
+          '<input id="flag_' + c.key + '" type="checkbox"' + (flg ? ' checked' : '') + ' onchange="updateLiveSummary()" />' +
+          '<span>Under-specified (*)</span></label>' +
+          '</div></div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function updateLiveSummary() {
+      var temp = {};
+      var tempFlags = {};
+      for (var i = 0; i < CRITERIA_META.length; i++) {
+        var c = CRITERIA_META[i];
+        var sEl = document.getElementById('score_' + c.key);
+        var fEl = document.getElementById('flag_' + c.key);
+        temp[c.key] = sEl ? Number(sEl.value || 0) : 0;
+        tempFlags[c.key] = fEl ? Boolean(fEl.checked) : false;
+      }
+      var cmoAudit = getCmoAuditFromForm();
+      var cmo = computeCmoMetricsClient(cmoAudit);
+      var ev = buildDualRubricAnalysisAndSuggestions({
+        courseCode: (document.getElementById('courseCode') && document.getElementById('courseCode').value) || 'Course',
+        courseTitle: (document.getElementById('courseTitle') && document.getElementById('courseTitle').value) || 'Syllabus',
+        courseType: (document.getElementById('courseType') && document.getElementById('courseType').value) || 'Core',
+        reviewerNotes: (document.getElementById('reviewerNotes') && document.getElementById('reviewerNotes').value) || ''
+      }, temp, tempFlags, cmoAudit);
+
+      document.getElementById('cmoLiveSummary').textContent =
+        'Rubric 2 (CMO 24): ' + cmo.mean.toFixed(2) + ' (' + cmo.rating + ') · PO-CLO ' + cmo.cloPct + '% · Topics ' + cmo.topicPct + '% · TLAs ' + cmo.tlaPct + '%';
+      document.getElementById('liveScoreSummary').textContent =
+        'Rubric 1: ' + ev.r1Mean + ' (' + ev.r1Total + ', ' + ev.r1Rating + ') | Rubric 2: ' + ev.r2Mean + ' (' + ev.r2Rating + ')';
+      document.getElementById('syllabusInterpretationSummary').textContent = ev.analysisText;
+      document.getElementById('syllabusSuggestionsPreview').textContent = ev.suggestionsText;
+    }
+
+    function applyAiScoresToRecord(rec, aiMap) {
+      rec.aiScores = aiMap;
+      rec.manualScores = {};
+      for (var k in aiMap) {
+        if (Object.prototype.hasOwnProperty.call(aiMap, k)) rec.manualScores[k] = aiMap[k];
+      }
+      var idx = -1;
+      for (var i = 0; i < syllabiData.length; i++) if (syllabiData[i].id === rec.id) idx = i;
+      if (idx >= 0) syllabiData[idx] = rec; else syllabiData.push(rec);
+      loadSyllabusIntoEditor(rec);
+      saveToLocalStorage_();
+      renderAll();
+      showBanner('Generated AI score for ' + rec.courseCode + ' (saved in browser storage)');
+    }
+
+    function handleRunAiScore() {
+      var code = (document.getElementById('courseCode').value || 'COURSE').trim();
+      var title = (document.getElementById('courseTitle').value || 'Untitled Syllabus').trim();
+      var ctype = document.getElementById('courseType').value || 'Core';
+      var sylText = (document.getElementById('syllabusText') && document.getElementById('syllabusText').textContent) || '';
+      var id = activeSyllabusId || ('syl_' + Date.now());
+      var rec = {
+        id: id,
+        courseCode: code,
+        courseTitle: title,
+        courseType: ctype,
+        owner: (document.getElementById('instructor') && document.getElementById('instructor').value) || 'Bicol University',
+        denominators: {
+          n_clo: Number(document.getElementById('n_clo').value || 0),
+          n_desc: Number(document.getElementById('n_desc').value || 0),
+          n_weeks: Number(document.getElementById('n_weeks').value || 0),
+          n_read: Number(document.getElementById('n_read').value || 0),
+          n_act: Number(document.getElementById('n_act').value || 0),
+          n_assess: Number(document.getElementById('n_assess').value || 0)
+        },
+        cmoAudit: getCmoAuditFromForm(),
+        aiScores: {},
+        manualScores: {},
+        manualFlags: {},
+        reviewerNotes: document.getElementById('reviewerNotes').value || ''
+      };
+      applyAiScoresToRecord(rec, runAiScoreLocalFallback(sylText));
+    }
+
+    function handleSaveManual() {
+      var id = activeSyllabusId || ('syl_' + Date.now());
+      var manualScores = {};
+      var manualFlags = {};
+      for (var i = 0; i < CRITERIA_META.length; i++) {
+        var k = CRITERIA_META[i].key;
+        var sEl = document.getElementById('score_' + k);
+        var fEl = document.getElementById('flag_' + k);
+        manualScores[k] = sEl ? Number(sEl.value || 0) : 0;
+        manualFlags[k] = fEl ? Boolean(fEl.checked) : false;
+      }
+      var updated = {
+        id: id,
+        courseCode: (document.getElementById('courseCode').value || 'COURSE').trim(),
+        courseTitle: (document.getElementById('courseTitle').value || 'Untitled Syllabus').trim(),
+        courseType: document.getElementById('courseType').value || 'Core',
+        denominators: {
+          n_clo: Number(document.getElementById('n_clo').value || 0),
+          n_desc: Number(document.getElementById('n_desc').value || 0),
+          n_weeks: Number(document.getElementById('n_weeks').value || 0),
+          n_read: Number(document.getElementById('n_read').value || 0),
+          n_act: Number(document.getElementById('n_act').value || 0),
+          n_assess: Number(document.getElementById('n_assess').value || 0)
+        },
+        cmoAudit: getCmoAuditFromForm(),
+        aiScores: manualScores,
+        manualScores: manualScores,
+        manualFlags: manualFlags,
+        reviewerNotes: document.getElementById('reviewerNotes').value || ''
+      };
+      updated.owner = (document.getElementById('instructor') && document.getElementById('instructor').value) || 'Bicol University';
+      var idx = -1;
+      for (var j = 0; j < syllabiData.length; j++) if (syllabiData[j].id === id) idx = j;
+      if (idx >= 0) syllabiData[idx] = updated; else syllabiData.push(updated);
+      saveToLocalStorage_();
+      renderAll();
+      showBanner('Saved adjudication for ' + updated.courseCode + ' in browser storage.');
+    }
+
+    function handleClearForm() {
+      activeSyllabusId = 'syl_' + Date.now();
+      document.getElementById('courseCode').value = '';
+      document.getElementById('courseTitle').value = '';
+      document.getElementById('syllabusText').textContent = '';
+      document.getElementById('reviewerNotes').value = '';
+      renderCriteriaEditor({}, {}, {});
+      updateLiveSummary();
+      showBanner('Cleared form for a new syllabus.');
+    }
+
+    function getFilteredSyllabi() {
+      var f = (document.getElementById('filterCourseType') && document.getElementById('filterCourseType').value) || 'All';
+      var out = [];
+      for (var i = 0; i < syllabiData.length; i++) {
+        if (f === 'All' || syllabiData[i].courseType === f) out.push(syllabiData[i]);
+      }
+      return out;
+    }
+
+    function renderAll() {
+      renderTableAndKpis();
+      populateProfileSelect();
+      renderCharts();
+      renderNarrativeFindings();
+    }
+
+    function renderTableAndKpis() {
+      var list = getFilteredSyllabi();
+      var tbody = document.getElementById('matrixBody');
+      var cmoBody = document.getElementById('cmoMatrixBody');
+
+      var sumR1 = 0, sumR2 = 0, flagCount = 0, majorCount = 0, coreCount = 0;
+      var r1Html = '';
+      var r2Html = '';
+
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i];
+        if (s.courseType === 'Major') majorCount++; else coreCount++;
+        var m = computeMetrics(s.manualScores);
+        sumR1 += m.mean;
+        for (var c = 0; c < CRITERIA_META.length; c++) {
+          if (s.manualFlags && s.manualFlags[CRITERIA_META[c].key]) flagCount++;
+        }
+        var d = s.denominators || {};
+        var sc = function(k) {
+          return Number((s.manualScores && s.manualScores[k]) || 0) + ((s.manualFlags && s.manualFlags[k]) ? '<strong style="color:#9e3b24;">*</strong>' : '');
+        };
+        r1Html += '<tr>' +
+          '<td><strong>' + s.courseCode + '</strong></td>' +
+          '<td>' + s.courseTitle + '</td>' +
+          '<td><span class="badge ' + (s.courseType === 'Major' ? 'badge-major' : 'badge-core') + '">' + s.courseType + '</span></td>' +
+          '<td>CLO:' + (d.n_clo || 0) + ' · Wk:' + (d.n_weeks || 0) + ' · Rd:' + (d.n_read || 0) + ' · Act:' + (d.n_act || 0) + ' · As:' + (d.n_assess || 0) + '</td>' +
+          '<td>' + sc('c1_1') + '</td><td>' + sc('c1_2') + '</td><td>' + sc('c1_3') + '</td>' +
+          '<td>' + sc('c2_1') + '</td><td>' + sc('c2_2') + '</td><td>' + sc('c2_3') + '</td>' +
+          '<td>' + sc('c3_1') + '</td><td>' + sc('c3_2') + '</td><td>' + sc('c3_3') + '</td>' +
+          '<td>' + computeMetrics(s.aiScores).mean.toFixed(2) + '</td>' +
+          '<td><strong>' + m.mean.toFixed(2) + '</strong></td>' +
+          '<td><strong>' + m.total + '</strong></td>' +
+          '<td><span class="badge ' + m.badgeClass + '">' + m.rating + '</span></td>' +
+          '<td class="no-print"><button class="btn" type="button" onclick="selectSyllabusForEdit(\'' + s.id + '\')">Edit</button></td>' +
+          '</tr>';
+
+        var cmo = computeCmoMetricsClient(s.cmoAudit);
+        sumR2 += cmo.mean;
+        r2Html += '<tr>' +
+          '<td><strong>' + s.courseCode + '</strong></td>' +
+          '<td>' + s.courseTitle + '</td>' +
+          '<td><span class="badge ' + (s.courseType === 'Major' ? 'badge-major' : 'badge-core') + '">' + s.courseType + '</span></td>' +
+          '<td>' + cmo.cloPct + '%</td>' +
+          '<td>' + cmo.d1 + '</td>' +
+          '<td>' + cmo.topicPct + '%</td>' +
+          '<td>' + cmo.d2 + '</td>' +
+          '<td>' + cmo.tlaPct + '%</td>' +
+          '<td>' + cmo.d3 + '</td>' +
+          '<td><strong>' + cmo.mean.toFixed(2) + '</strong></td>' +
+          '<td><span class="badge ' + cmo.badgeClass + '">' + cmo.rating + '</span></td>' +
+          '</tr>';
+      }
+
+      if (tbody) tbody.innerHTML = r1Html;
+      if (cmoBody) cmoBody.innerHTML = r2Html;
+
+      var cnt = list.length || 1;
+      document.getElementById('kpiCount').textContent = String(list.length);
+      document.getElementById('kpiTypeSplit').textContent = majorCount + ' Major · ' + coreCount + ' Core';
+      document.getElementById('kpiMean').textContent = (sumR1 / cnt).toFixed(2);
+      document.getElementById('kpiCmoMean').textContent = (sumR2 / cnt).toFixed(2);
+      document.getElementById('kpiFlags').textContent = String(flagCount);
+    }
+
+    function renderNarrativeFindings() {
+      var wrap = document.getElementById('narrativeFindingsContainer');
+      if (!wrap) return;
+      var list = getFilteredSyllabi();
+      var html = '';
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i];
+        var ev = buildDualRubricAnalysisAndSuggestions(s, s.manualScores, s.manualFlags, s.cmoAudit);
+        html += '<div class="criterion-card" style="background:#ffffff;border-left:4px solid #1e6b63;">' +
+          '<div style="font-weight:700;color:#1b365d;margin-bottom:4px;">' +
+          s.courseCode + ' - ' + s.courseTitle + ' (' + s.courseType + ') | Rubric 1: ' + ev.r1Mean + '/3.00 (' + ev.r1Total + ', ' + ev.r1Rating + ') | Rubric 2 (CMO 24): ' + ev.r2Mean + '/3.00 (' + ev.r2Rating + ')' +
+          '</div>' +
+          '<p style="margin:0 0 4px;font-size:0.86rem;"><strong>Analysis &amp; Interpretation:</strong> ' + ev.analysisText + '</p>' +
+          '<p style="margin:0 0 4px;font-size:0.85rem;color:#4d5950;"><strong>Rater Comments:</strong> ' + ev.commentText + '</p>' +
+          '<p style="margin:0;font-size:0.85rem;color:#9e3b24;font-weight:600;"><strong>Suggestions:</strong> ' + ev.suggestionsText + '</p>' +
+          '</div>';
+      }
+      wrap.innerHTML = html;
+    }
+
+    function selectSyllabusForEdit(id) {
+      for (var i = 0; i < syllabiData.length; i++) {
+        if (syllabiData[i].id === id) {
+          loadSyllabusIntoEditor(syllabiData[i]);
+          activateTab('submit');
+          return;
+        }
+      }
+    }
+
+    function populateProfileSelect() {
+      var sel = document.getElementById('selectProfileCourse');
+      if (!sel) return;
+      var current = sel.value;
+      var opts = '';
+      for (var i = 0; i < syllabiData.length; i++) {
+        opts += '<option value="' + syllabiData[i].id + '">' + syllabiData[i].courseCode + ' - ' + syllabiData[i].courseTitle + '</option>';
+      }
+      sel.innerHTML = opts;
+      if (current) sel.value = current;
+    }
+
+    function drawBarChart(canvasId, labels, s1, s2, maxVal, c1, c2, l1, l2) {
+      var canvas = document.getElementById(canvasId);
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext('2d');
+      var w = canvas.width = canvas.parentElement.clientWidth || 400;
+      var h = canvas.height = canvas.parentElement.clientHeight || 240;
+      ctx.clearRect(0, 0, w, h);
+
+      var padL = 36, padR = 14, padT = 16, padB = 34;
+      var plotW = Math.max(60, w - padL - padR);
+      var plotH = Math.max(40, h - padT - padB);
+
+      ctx.strokeStyle = '#d5dde5';
+      ctx.lineWidth = 1;
+      for (var g = 0; g <= 4; g++) {
+        var gy = padT + plotH - (plotH * g / 4);
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(w - padR, gy);
+        ctx.stroke();
+        ctx.fillStyle = '#4d5950';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(String(Math.round((maxVal * g / 4) * 10) / 10), 4, gy + 4);
+      }
+
+      var n = Math.max(1, labels.length);
+      var groupW = plotW / n;
+      var barW = Math.min(22, Math.max(8, groupW * 0.28));
+
+      for (var i = 0; i < labels.length; i++) {
+        var gx = padL + i * groupW + groupW * 0.5;
+        var v1 = Number(s1[i] || 0);
+        var v2 = Number(s2[i] || 0);
+        var h1 = Math.max(0, (v1 / maxVal) * plotH);
+        var h2 = Math.max(0, (v2 / maxVal) * plotH);
+
+        ctx.fillStyle = c1;
+        ctx.fillRect(gx - barW - 1, padT + plotH - h1, barW, h1);
+        ctx.fillStyle = c2;
+        ctx.fillRect(gx + 1, padT + plotH - h2, barW, h2);
+
+        ctx.fillStyle = '#1c231e';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(labels[i], gx, h - 10);
+      }
+      ctx.textAlign = 'left';
+      ctx.fillStyle = c1;
+      ctx.fillRect(padL, 4, 10, 8);
+      ctx.fillStyle = '#4d5950';
+      ctx.fillText(l1, padL + 14, 11);
+      ctx.fillStyle = c2;
+      ctx.fillRect(padL + 95, 4, 10, 8);
+      ctx.fillStyle = '#4d5950';
+      ctx.fillText(l2, padL + 109, 11);
+    }
+
+    function renderCharts() {
+      var list = getFilteredSyllabi();
+      var majorList = [], coreList = [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].courseType === 'Major') majorList.push(list[i]); else coreList.push(list[i]);
+      }
+      var avgD = function(arr, k) {
+        if (!arr.length) return 0;
+        var sum = 0;
+        for (var j = 0; j < arr.length; j++) sum += computeMetrics(arr[j].manualScores)[k];
+        return Number((sum / arr.length).toFixed(2));
+      };
+      drawBarChart('domainChart', ['Dom 1', 'Dom 2', 'Dom 3'],
+        [avgD(majorList, 'd1'), avgD(majorList, 'd2'), avgD(majorList, 'd3')],
+        [avgD(coreList, 'd1'), avgD(coreList, 'd2'), avgD(coreList, 'd3')],
+        3, '#1e6b63', '#1b365d', 'Major', 'Core');
+
+      var profSel = document.getElementById('selectProfileCourse');
+      var profId = profSel ? profSel.value : '';
+      var prof = list[0] || syllabiData[0];
+      for (var p = 0; p < syllabiData.length; p++) {
+        if (syllabiData[p].id === profId) { prof = syllabiData[p]; break; }
+      }
+      var subLabels = [], aiArr = [], manArr = [];
+      for (var c = 0; c < CRITERIA_META.length; c++) {
+        var ck = CRITERIA_META[c].key;
+        subLabels.push(CRITERIA_META[c].code);
+        aiArr.push(Number((prof && prof.aiScores && prof.aiScores[ck]) || 0));
+        manArr.push(Number((prof && prof.manualScores && prof.manualScores[ck]) || 0));
+      }
+      drawBarChart('subCriteriaChart', subLabels, aiArr, manArr, 3, '#9fb3c8', '#1b365d', 'AI', 'Final');
+
+      var totLabels = [], aiTot = [], manTot = [];
+      for (var t = 0; t < list.length; t++) {
+        totLabels.push(list[t].courseCode);
+        aiTot.push(computeMetrics(list[t].aiScores).total);
+        manTot.push(computeMetrics(list[t].manualScores).total);
+      }
+      drawBarChart('totalsChart', totLabels, aiTot, manTot, 27, '#c79a52', '#1e6b63', 'AI /27', 'Final /27');
+    }
+
+    function applyPrintPageSetup() {
+      var size = (document.getElementById('reportPaperSize') && document.getElementById('reportPaperSize').value) || 'Letter';
+      var margins = (document.getElementById('reportMargins') && document.getElementById('reportMargins').value) || '0.55in';
+      var cssSize = size === 'A4' ? 'A4 landscape' : (size === 'Legal' ? 'legal landscape' : 'letter landscape');
+      document.documentElement.style.setProperty('--page-size', cssSize);
+      document.documentElement.style.setProperty('--page-margin', margins);
+    }
+
+    function triggerBlobDownload(content, mimeType, filename) {
+      var blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function downloadCsvFile() {
+      var list = getFilteredSyllabi();
+      var headers = ['Course Code','Course Title','Type','1.1','1.2','1.3','2.1','2.2','2.3','3.1','3.2','3.3','R1 Mean','R1 Total','R1 Rating','R2 CMO Mean','R2 Rating','Comments & Suggestions'];
+      var lines = [headers.map(function(h){ return '"' + h + '"'; }).join(',')];
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i];
+        var ev = buildDualRubricAnalysisAndSuggestions(s, s.manualScores, s.manualFlags, s.cmoAudit);
+        var sc = function(k){ return Number((s.manualScores && s.manualScores[k]) || 0) + ((s.manualFlags && s.manualFlags[k]) ? '*' : ''); };
+        var row = [s.courseCode, s.courseTitle, s.courseType, sc('c1_1'), sc('c1_2'), sc('c1_3'), sc('c2_1'), sc('c2_2'), sc('c2_3'), sc('c3_1'), sc('c3_2'), sc('c3_3'), ev.r1Mean, ev.r1Total, ev.r1Rating, ev.r2Mean, ev.r2Rating, ev.commentText + ' | ' + ev.suggestionsText];
+        lines.push(row.map(function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','));
+      }
+      triggerBlobDownload(lines.join('\r\n'), 'text/csv;charset=utf-8;', 'AB_English_DualRubric_Scores.csv');
+    }
+
+    function downloadLandscapeDocxFile() {
+      var list = getFilteredSyllabi();
+      var paper = (document.getElementById('reportPaperSize') && document.getElementById('reportPaperSize').value) || 'Letter';
+      var wDxa = paper === 'A4' ? 16838 : (paper === 'Legal' ? 20160 : 15840);
+      var hDxa = paper === 'A4' ? 11906 : 12240;
+      var esc = function(t) { return String(t === undefined || t === null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+
+      var mastXml = '<w:tbl><w:tr><w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="102A56"/></w:tcPr>' +
+        '<w:p><w:r><w:rPr><w:b/><w:color w:val="F6CC75"/></w:rPr><w:t>' + esc('BICOL UNIVERSITY  ·  CURRICULUM QUALITY & PROGRAM EVALUATION') + '</w:t></w:r></w:p>' +
+        '<w:p><w:r><w:rPr><w:b/><w:sz w:val="32"/><w:color w:val="FFFFFF"/></w:rPr><w:t>' + esc('AB English Syllabus Evaluation: Separated Dual-Rubric Results, Analyses & Recommendations') + '</w:t></w:r></w:p>' +
+        '<w:p><w:r><w:rPr><w:color w:val="DBEAFE"/></w:rPr><w:t>' + esc('Institutional Owner: Bicol University  |  Landscape Executive Report (Rubric 1, Rubric 2 & Part III Analyses)') + '</w:t></w:r></w:p>' +
+        '</w:tc></w:tr></w:tbl>';
+
+      var r1Head = '<w:tr>' + ['Course Code','Course Title','Type','1.1','1.2','1.3','2.1','2.2','2.3','3.1','3.2','3.3','AI Mean','Final Mean','Total /27','Rubric 1 Rating']
+        .map(function(h){ return '<w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="102A56"/></w:tcPr><w:p><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/></w:rPr><w:t>' + esc(h) + '</w:t></w:r></w:p></w:tc>'; }).join('') + '</w:tr>';
+      var r1Rows = r1Head;
+
+      var r2Head = '<w:tr>' + ['Course Code','Course Title','Type','PO-CLO %','Dim 1','Content %','Dim 2','Active TLA %','Dim 3','CMO Mean','CMO Rating']
+        .map(function(h){ return '<w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="146660"/></w:tcPr><w:p><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/></w:rPr><w:t>' + esc(h) + '</w:t></w:r></w:p></w:tc>'; }).join('') + '</w:tr>';
+      var r2Rows = r2Head;
+
+      var part3Xml = '';
+
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i];
+        var aiM = computeMetrics(s.aiScores);
+        var ev = buildDualRubricAnalysisAndSuggestions(s, s.manualScores, s.manualFlags, s.cmoAudit);
+        var sc = function(k){ return Number((s.manualScores && s.manualScores[k]) || 0) + ((s.manualFlags && s.manualFlags[k]) ? '*' : ''); };
+        var c1 = [s.courseCode, s.courseTitle, s.courseType, sc('c1_1'), sc('c1_2'), sc('c1_3'), sc('c2_1'), sc('c2_2'), sc('c2_3'), sc('c3_1'), sc('c3_2'), sc('c3_3'), aiM.mean.toFixed(2), ev.r1Mean, ev.r1Total, ev.r1Rating];
+        r1Rows += '<w:tr>' + c1.map(function(t){ return '<w:tc><w:p><w:r><w:t>' + esc(t) + '</w:t></w:r></w:p></w:tc>'; }).join('') + '</w:tr>';
+
+        var c2 = [s.courseCode, s.courseTitle, s.courseType, ev.cmo.cloPct + '%', String(ev.cmo.d1), ev.cmo.topicPct + '%', String(ev.cmo.d2), ev.cmo.tlaPct + '%', String(ev.cmo.d3), ev.r2Mean, ev.r2Rating];
+        r2Rows += '<w:tr>' + c2.map(function(t){ return '<w:tc><w:p><w:r><w:t>' + esc(t) + '</w:t></w:r></w:p></w:tc>'; }).join('') + '</w:tr>';
+
+        part3Xml += '<w:p><w:r><w:rPr><w:b/><w:color w:val="102A56"/></w:rPr><w:t>' + esc(s.courseCode + ' - ' + s.courseTitle + ' (' + s.courseType + ') | R1: ' + ev.r1Mean + '/3.00 (' + ev.r1Total + ', ' + ev.r1Rating + ') | R2: ' + ev.r2Mean + '/3.00 (' + ev.r2Rating + ')') + '</w:t></w:r></w:p>' +
+          '<w:p><w:r><w:t>' + esc('Analysis & Interpretation: ' + ev.analysisText) + '</w:t></w:r></w:p>' +
+          '<w:p><w:r><w:t>' + esc('Rater Comments: ' + ev.commentText) + '</w:t></w:r></w:p>' +
+          '<w:p><w:r><w:rPr><w:b/><w:color w:val="943420"/></w:rPr><w:t>' + esc('Suggestions: ' + ev.suggestionsText) + '</w:t></w:r></w:p>';
+      }
+
+      var docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
+        mastXml +
+        '<w:p><w:r><w:rPr><w:b/><w:color w:val="102A56"/></w:rPr><w:t>Part I - Rubric 1: Multilingual Recognition &amp; Support Results (0-3 Scale, Max 27 Pts)</w:t></w:r></w:p>' +
+        '<w:tbl>' + r1Rows + '</w:tbl>' +
+        '<w:p><w:pPr><w:pageBreakBefore/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="146660"/></w:rPr><w:t>Part II - Rubric 2: CHED CMO No. 24, s. 2017 Conformity Results</w:t></w:r></w:p>' +
+        '<w:tbl>' + r2Rows + '</w:tbl>' +
+        '<w:p><w:pPr><w:pageBreakBefore/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="A67218"/></w:rPr><w:t>Part III - Syllabus Analyses, Interpretations, Comments &amp; Suggestions (Bicol University)</w:t></w:r></w:p>' +
+        part3Xml +
+        '<w:sectPr><w:pgSz w:w="' + wDxa + '" w:h="' + hDxa + '" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr>' +
+        '</w:body></w:document>';
+      triggerBlobDownload(docXml, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'Bicol_University_AB_English_DualRubric_Report.docx');
+      showBanner('Downloaded Bicol University Landscape Word (.docx) report.');
+    }
+
+    function downloadLandscapeHtmlFile() {
+      var list = getFilteredSyllabi();
+      var r1Rows = '';
+      var r2Rows = '';
+      var p3Cards = '';
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i];
+        var aiM = computeMetrics(s.aiScores);
+        var ev = buildDualRubricAnalysisAndSuggestions(s, s.manualScores, s.manualFlags, s.cmoAudit);
+        var sc = function(k){ return Number((s.manualScores && s.manualScores[k]) || 0) + ((s.manualFlags && s.manualFlags[k]) ? '*' : ''); };
+        r1Rows += '<tr><td>' + s.courseCode + '</td><td>' + s.courseTitle + '</td><td>' + s.courseType + '</td>' +
+          '<td>' + sc('c1_1') + '</td><td>' + sc('c1_2') + '</td><td>' + sc('c1_3') + '</td>' +
+          '<td>' + sc('c2_1') + '</td><td>' + sc('c2_2') + '</td><td>' + sc('c2_3') + '</td>' +
+          '<td>' + sc('c3_1') + '</td><td>' + sc('c3_2') + '</td><td>' + sc('c3_3') + '</td>' +
+          '<td>' + aiM.mean.toFixed(2) + '</td><td><strong>' + ev.r1Mean + '</strong></td><td><strong>' + ev.r1Total + '</strong></td><td>' + ev.r1Rating + '</td></tr>';
+        r2Rows += '<tr><td>' + s.courseCode + '</td><td>' + s.courseTitle + '</td><td>' + s.courseType + '</td>' +
+          '<td>' + ev.cmo.cloPct + '%</td><td>' + ev.cmo.d1 + '</td><td>' + ev.cmo.topicPct + '%</td><td>' + ev.cmo.d2 + '</td>' +
+          '<td>' + ev.cmo.tlaPct + '%</td><td>' + ev.cmo.d3 + '</td><td><strong>' + ev.r2Mean + '</strong></td><td>' + ev.r2Rating + '</td></tr>';
+        p3Cards += '<div style="border:1px solid #cbd5e1;border-left:5px solid #146660;background:#f8fafc;padding:12px 14px;margin-bottom:10px;border-radius:6px;">' +
+          '<div style="font-weight:700;color:#102a56;margin-bottom:4px;">' + s.courseCode + ' - ' + s.courseTitle + ' (' + s.courseType + ') | Rubric 1: ' + ev.r1Mean + '/3.00 (' + ev.r1Total + ', ' + ev.r1Rating + ') | Rubric 2: ' + ev.r2Mean + '/3.00 (' + ev.r2Rating + ')</div>' +
+          '<p style="margin:4px 0;"><strong>Analysis &amp; Interpretation:</strong> ' + ev.analysisText + '</p>' +
+          '<p style="margin:4px 0;color:#475569;"><strong>Rater Comments:</strong> ' + ev.commentText + '</p>' +
+          '<p style="margin:4px 0;color:#943420;font-weight:600;"><strong>Suggestions:</strong> ' + ev.suggestionsText + '</p></div>';
+      }
+      var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Bicol University - AB English Dual-Rubric Evaluation Report</title><style>@page{size:landscape;margin:0.5in;}body{font-family:Segoe UI,Arial,sans-serif;color:#18202a;margin:0;padding:16px;}.mast{background:#102a56;color:#fff;padding:16px 20px;border-radius:8px;margin-bottom:16px;}.mast-kicker{color:#f6cc75;font-size:11px;font-weight:700;letter-spacing:0.05em;}.mast-title{font-size:20px;font-weight:700;margin:4px 0;}.mast-sub{color:#dbeafe;font-size:12px;}h2{color:#102a56;border-bottom:2px solid #a67218;padding-bottom:4px;page-break-before:always;margin-top:18px;}h2.first{page-break-before:auto;}table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;}th,td{border:1px solid #cbd5e1;padding:6px;text-align:center;}th{background:#102a56;color:#fff;}td:nth-child(2){text-align:left;}</style></head><body>' +
+        '<div class="mast"><div class="mast-kicker">BICOL UNIVERSITY · CURRICULUM QUALITY &amp; PROGRAM EVALUATION</div><div class="mast-title">AB English Syllabus Evaluation: Separated Dual-Rubric Results, Analyses &amp; Recommendations</div><div class="mast-sub">Institutional Owner: Bicol University  |  Ready-to-Print Landscape Report</div></div>' +
+        '<h2 class="first">Part I - Rubric 1: Multilingual Recognition &amp; Support Results</h2>' +
+        '<table><thead><tr><th>Code</th><th>Course Title</th><th>Type</th><th>1.1</th><th>1.2</th><th>1.3</th><th>2.1</th><th>2.2</th><th>2.3</th><th>3.1</th><th>3.2</th><th>3.3</th><th>AI Mean</th><th>Final Mean</th><th>Total /27</th><th>Rating</th></tr></thead><tbody>' + r1Rows + '</tbody></table>' +
+        '<h2>Part II - Rubric 2: CHED CMO No. 24, s. 2017 Conformity Results</h2>' +
+        '<table><thead><tr><th>Code</th><th>Course Title</th><th>Type</th><th>PO-CLO %</th><th>Dim 1</th><th>Content %</th><th>Dim 2</th><th>Active TLA %</th><th>Dim 3</th><th>CMO Mean</th><th>Rating</th></tr></thead><tbody>' + r2Rows + '</tbody></table>' +
+        '<h2>Part III - Syllabus Analyses, Interpretations, Comments &amp; Suggestions</h2>' + p3Cards +
+        '</body></html>';
+      triggerBlobDownload(html, 'text/html;charset=utf-8;', 'Bicol_University_AB_English_DualRubric_Report.html');
+    }
+
+    (function enableUnlimitedSyllabusPaste() {
+      var box = document.getElementById('syllabusText');
+      if (!box) return;
+      box.removeAttribute('maxlength');
+      box.style.maxHeight = 'none';
+      box.style.overflowY = 'auto';
+      box.addEventListener('paste', function(e) {
+        if (!e.clipboardData) return;
+        var text = e.clipboardData.getData('text/plain');
+        if (text !== null && text !== undefined) {
+          e.preventDefault();
+          var sel = window.getSelection();
+          if (sel && sel.rangeCount > 0) {
+            sel.deleteFromDocument();
+            var range = sel.getRangeAt(0);
+            var frag = document.createDocumentFragment();
+            var lines = text.split(/\r?\n/);
+            for (var i = 0; i < lines.length; i++) {
+              if (i > 0) frag.appendChild(document.createElement('br'));
+              frag.appendChild(document.createTextNode(lines[i]));
+            }
+            range.insertNode(frag);
+            range.collapse(false);
+            sel.removeAllRanges();
+            sel.addRange(range);
+          } else {
+            box.textContent += text;
+          }
+        }
+      });
+    })();
+
+    var savedSyllabi = loadFromLocalStorage_();
+    if (savedSyllabi) {
+      syllabiData = savedSyllabi;
+      activeSyllabusId = syllabiData[0].id;
+      loadSyllabusIntoEditor(syllabiData[0]);
+      renderAll();
+    } else {
+      seedInitialData();
+    }
+  </script>
+</body>
+</html>
